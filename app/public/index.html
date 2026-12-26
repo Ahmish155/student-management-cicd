@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Management System</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Student Management System</h1>
+    <p>Served by container <code id="container">...</code></p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Add student</h2>
+      <form id="form">
+        <label>Roll number <input name="roll_no" maxlength="30" required></label>
+        <label>Full name <input name="name" maxlength="100" required></label>
+        <label>Email <input name="email" type="email" maxlength="150" required></label>
+        <label>Course <input name="course" maxlength="100" required></label>
+        <button type="submit">Add student</button>
+      </form>
+      <p id="message" role="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>Students <span id="count"></span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Roll number</th><th>Name</th><th>Email</th><th>Course</th><th>Added (UTC)</th><th></th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" hidden>No students yet. Add the first one using the form.</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

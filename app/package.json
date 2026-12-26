@@ -1,0 +1,25 @@
+{
+  "name": "student-management-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Student Management System backed by MySQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "lint": "eslint .",
+    "lint:report": "eslint . --format checkstyle --output-file reports/eslint.xml",
+    "build": "node scripts/build.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mysql2": "^3.12.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.17.0",
+    "eslint-formatter-checkstyle": "^8.40.0",
+    "globals": "^15.14.0"
+  }
+}
