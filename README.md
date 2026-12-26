@@ -24,3 +24,9 @@ after every push to this repository.
 - A Pipeline job that reads `Jenkinsfile` from this repository, with the GitHub hook trigger
 
 No passwords are stored in this repository.
+
+## Automatic builds
+
+A GitHub webhook sends every push to `http://<server>:9012/github-webhook/`. Jenkins then
+starts the `student-management-pipeline` job for the `main` branch. The application runs on
+port 3100 of the server, because other applications already use 80, 3000 and 8080.
