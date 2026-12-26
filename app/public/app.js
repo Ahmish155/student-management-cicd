@@ -37,7 +37,7 @@ async function removeStudent(student) {
   if (!confirm(`Delete ${student.name}?`)) return;
   try {
     await api(`/api/students/${student.id}`, { method: 'DELETE' });
-    show(`${student.name} was deleted.`, 'ok');
+    show(`${student.name} was removed.`, 'ok');
     await loadStudents();
   } catch (err) {
     show(err.message, 'error');
