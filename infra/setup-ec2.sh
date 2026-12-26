@@ -1,54 +1,43 @@
 #!/bin/bash
-# Prepares an Ubuntu 24.04 EC2 instance: Docker, Java, Jenkins and its plugins.
-# Used as EC2 user data, so it runs once as root. Log: /var/log/setup-ec2.log
-set -euxo pipefail
-exec > >(tee /var/log/setup-ec2.log) 2>&1
-export DEBIAN_FRONTEND=noninteractive
+# Prepares the Amazon Linux 2023 EC2 instance: swap, Java, Jenkins and plugins.
+# Docker is already installed on this instance. Run with: sudo bash setup-ec2.sh
+set -euo pipefail
+JENKINS_PORT=9012   # 80, 3000 and 8080 are used by other applications
 
-# Swap space helps small instances when Jenkins and Chromium run together
+# Swap space helps when Jenkins, MySQL and Chromium run together
 if [ ! -f /swapfile ]; then
-  fallocate -l 3G /swapfile
+  dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
   chmod 600 /swapfile
   mkswap /swapfile
   swapon /swapfile
   echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
 
-apt-get update
-apt-get install -y fontconfig openjdk-21-jre git curl wget docker.io docker-buildx
-
 # Jenkins LTS from the official repository
-mkdir -p /etc/apt/keyrings
-wget -O /etc/apt/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
-echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" \
-  > /etc/apt/sources.list.d/jenkins.list
-apt-get update
-apt-get install -y jenkins
-systemctl stop jenkins
+curl -fsSL -o /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/rpm-stable/jenkins.repo
+dnf install -y java-21-amazon-corretto-headless fontconfig dejavu-sans-fonts git
+dnf install -y jenkins
+
+mkdir -p /etc/systemd/system/jenkins.service.d
+cat > /etc/systemd/system/jenkins.service.d/override.conf <<CONF
+[Service]
+Environment="JENKINS_PORT=$JENKINS_PORT"
+Environment="JAVA_OPTS=-Djava.awt.headless=true -Xmx1g"
+CONF
 
 # Jenkins needs permission to use Docker
 usermod -aG docker jenkins
 
 # Plugins used by the Jenkinsfile
-cat > /tmp/plugins.txt <<'PLUGINS'
-git
-github
-workflow-aggregator
-pipeline-stage-view
-docker-workflow
-credentials-binding
-junit
-warnings-ng
-email-ext
-timestamper
-PLUGINS
-cd /tmp
+tools=$(mktemp -d)
 base=https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/2.17.0
-wget -q "$base/jenkins-plugin-manager-2.17.0.jar"
-java -jar jenkins-plugin-manager-2.17.0.jar --war /usr/share/java/jenkins.war \
-  --plugin-download-directory /var/lib/jenkins/plugins --plugin-file /tmp/plugins.txt
-chown -R jenkins:jenkins /var/lib/jenkins/plugins
+curl -fsSL -o "$tools/pim.jar" "$base/jenkins-plugin-manager-2.17.0.jar"
+java -jar "$tools/pim.jar" --war /usr/share/java/jenkins.war \
+  --plugin-download-directory /var/lib/jenkins/plugins \
+  --plugins git github workflow-aggregator pipeline-stage-view docker-workflow \
+    credentials-binding junit warnings-ng email-ext timestamper
+chown -R jenkins:jenkins /var/lib/jenkins
 
-systemctl enable --now docker
+systemctl daemon-reload
 systemctl enable --now jenkins
 echo "SETUP COMPLETE"

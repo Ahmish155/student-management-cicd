@@ -19,7 +19,7 @@ pipeline {
         NETWORK    = 'student-net'
         APP_NAME   = 'student-app'
         DB_NAME    = 'student-db'
-        APP_PORT   = '3000'
+        APP_PORT   = '3100'   // 3000 is used by another application
     }
 
     stages {

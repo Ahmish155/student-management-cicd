@@ -15,7 +15,7 @@ after every push to this repository.
 
 - `app/`: application source, ESLint rules, build script and Dockerfile
 - `selenium-tests/`: Selenium test cases and their Dockerfile
-- `infra/setup-ec2.sh`: installs Docker, Java, Jenkins and the plugins on Ubuntu 24.04
+- `infra/setup-ec2.sh`: installs Java, Jenkins and the plugins on Amazon Linux 2023
 
 ## Settings needed in Jenkins
 
